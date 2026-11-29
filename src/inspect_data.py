@@ -23,11 +23,15 @@ for split_name in ("train", "test"):
     texts = dataset[split_name]['text']
     valid_texts = [text for text in texts if text is not None]
 
-    empty_count = sum(not text.strip() for text in valid_texts)
+    empty_count = sum(not text.strip() for text in valid_texts) # 빈 문자열 또는 공백만 있는 텍스트 수
+    missing_count = len(texts) - len(valid_texts) # None인 텍스트 
     duplicate_count = len(valid_texts) - len(set(valid_texts))
     average_length = sum(len(text) for text in valid_texts) / len(valid_texts)
 
     print(f"[{split_name} 텍스트 데이터 통계]")
     print(f"빈 텍스트 수: {empty_count}")
+    print(f"결측 텍스트 수: {missing_count}")
     print(f"중복 텍스트 수: {duplicate_count}")
     print(f"평균 텍스트 길이: {average_length:.2f}자")
+
+    
