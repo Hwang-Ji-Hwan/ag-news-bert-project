@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Data and model artifacts
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/checkpoints/*
+!/checkpoints/.gitkeep
+
+# Experiment outputs that can grow quickly
+/logs/*
+!/logs/.gitkeep
+*.log
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
