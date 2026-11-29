@@ -1,0 +1,28 @@
+project:
+  name: ag-news-bert-input-length
+  task: four-class news topic classification
+
+dataset:
+  name: ag_news
+  train_examples: 20000
+  validation_examples: 4000
+  test_split: official
+  stratified_split: true
+  random_seed: 42
+
+baseline:
+  model: tfidf_logistic_regression
+
+bert:
+  model_name: bert-base-uncased
+  max_sequence_lengths: [32, 64, 128]
+  learning_rate: 2.0e-5
+  epochs: 3
+  random_seeds: [42, 123, 2026]
+  batch_size: null  # GPU 메모리 파일럿 후 설정
+
+metrics:
+  primary: macro_f1
+  secondary:
+    - accuracy
+    - epoch_training_time_seconds
