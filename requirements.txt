@@ -1,0 +1,7 @@
+# Install a PyTorch build suitable for the target machine's CUDA/CPU environment first.
+torch
+transformers
+datasets
+scikit-learn
+numpy
+pandas
