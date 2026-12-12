@@ -1,56 +1,78 @@
-# AG News BERT 입력 길이 실험
+# BERT 뉴스 주제 분류에서 입력 길이의 영향 분석
 
-AG News 뉴스 분류에서 BERT의 최대 입력 길이(32, 64, 128토큰)에 따른 분류 성능과 학습 시간을 비교하는 프로젝트입니다.
+AG News 뉴스 분류에서 TF-IDF 기준 모델과 BERT 제안 모델을 비교하고, BERT의 최대 입력 길이가 분류 성능과 학습 시간에 미치는 영향을 분석합니다.
+
+## 연구 질문
+
+뉴스 제목과 설명을 BERT에 더 길게 입력하면 계산 비용이 증가하는 만큼 주제 분류 성능도 향상되는가? 입력 길이에 따라 예측이 달라지는 기사와 잘림 관련 오분류도 살펴봅니다.
 
 ## 실험 구성
 
-- 데이터셋: AG News
-- 학습/검증 데이터: 학습 20,000건, 검증 4,000건으로 층화 분할
-- 최종 평가 데이터: 공식 테스트 분할
-- 기준 모델: TF-IDF + 로지스틱 회귀
-- 제안 모델: `bert-base-uncased`를 최대 길이 32, 64, 128로 각각 미세 조정
-- 주요 지표: Macro-F1
-- 보조 지표: Accuracy, 에폭별 학습 시간
-- 상세 설정: `config/experiment.yaml`
+| 구분 | 설정 |
+|---|---|
+| 데이터셋 | Hugging Face `fancyzhx/ag_news` |
+| 분류 대상 | World, Sports, Business, Sci/Tech 4개 클래스 |
+| 기준 모델 | TF-IDF + 로지스틱 회귀 |
+| 제안 모델 | `bert-base-uncased` 미세 조정 |
+| BERT 최대 입력 길이 | 32, 64, 128 토큰 (특수 토큰 포함) |
+| 주요 지표 | Macro-F1 |
+| 보조 지표 | Accuracy, 에폭별 학습 시간 |
 
-## 폴더 구성
+## 데이터 분할과 전처리
+
+- 공식 학습 분할 120,000건에서 층화 방식으로 학습 20,000건과 검증 4,000건을 구성합니다.
+- 현재 `src/data.py`는 먼저 시드 42로 검증 데이터 4,000건을 분리한 뒤, 남은 학습 풀에서 시드 42로 학습용 20,000건을 추출합니다.
+- 공식 테스트 분할 7,600건은 최종 평가 전까지 사용하지 않습니다.
+- 제목과 설명 텍스트를 입력으로 사용합니다. BERT는 대응하는 `bert-base-uncased` 토크나이저로 토큰화하고, 길이별로 패딩·절단합니다.
+- 길이별 토큰 수와 절단 통계를 기록합니다. 최대 길이에는 [CLS], [SEP] 같은 특수 토큰도 포함됩니다.
+
+## 비교 원칙
+
+- 기준 모델과 BERT는 같은 학습·검증 예제와 텍스트를 사용합니다.
+- BERT 입력 길이 비교에서는 데이터 분할, 토크나이저, 옵티마이저, 학습률, 에폭, 배치 크기, 체크포인트 선택 기준을 같게 유지합니다.
+- 설정과 시드를 기록하고, 한 번에 입력 길이만 바꿔 성능과 학습 시간을 비교합니다.
+- `config/experiment.yaml`에는 데이터 분할 시드 42와 모델 실행 시드 [42, 123, 2026]이 기재되어 있습니다. 계획서의 고정 시드 조건과 반복 실행 정책이 일치하도록, 전체 모델에 적용할 시드 규칙은 본 실험 전에 확정합니다.
+- 공식 테스트 데이터는 설정 확정 후 최종 평가에만 사용합니다.
+
+## 하이퍼파라미터
+
+| 항목 | 현재 설정 |
+|---|---|
+| BERT 체크포인트 | `bert-base-uncased` |
+| 학습률 | 2e-5 |
+| 에폭 | 3 |
+| 최대 입력 길이 | 32, 64, 128 |
+| 배치 크기 | GPU 메모리 파일럿 후 설정 (`null`) |
+| 옵티마이저 | 본 실험 전에 확정하고 길이 조건 간 동일하게 유지 |
+
+## 저장소 구조
 
 ```text
 config/          실험 설정
- data/raw/       원본 데이터 (Git 제외)
- data/processed/ 전처리 데이터 (Git 제외)
- src/            학습 및 평가 코드
- results/        결과 표와 그래프
- logs/           학습 로그
- checkpoints/    모델 체크포인트 (Git 제외)
+data/raw/        원본 데이터 (Git 제외)
+data/processed/  전처리 데이터 (Git 제외)
+src/             데이터 로딩 및 점검 코드
+results/         결과 표와 그래프
+logs/            학습 로그
+checkpoints/     모델 체크포인트 (Git 제외)
 ```
+
+현재 `src/`에는 `data.py`와 `inspect_data.py`가 있습니다. 기준 모델 및 BERT 학습·평가 코드는 구현 전입니다.
 
 ## 환경 설정
 
-사용할 컴퓨터의 Python과 CUDA 환경을 먼저 확인하세요. PyTorch는 CUDA 지원 여부에 따라 설치 명령이 달라질 수 있으므로, `requirements.txt`의 일반 패키지를 설치하기 전에 해당 컴퓨터에 맞는 PyTorch 설치 방법을 확인해야 합니다.
-
-가상환경 예시
-
-```bash
-python -m venv .venv
-```
-
-Windows PowerShell에서 활성화
+PyTorch는 실행 컴퓨터의 CUDA/CPU 환경에 맞는 빌드를 먼저 설치합니다. 이후 저장소 루트에서 일반 패키지를 설치합니다.
 
 ```powershell
+python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-Linux 또는 macOS에서 활성화
-
-```bash
-source .venv/bin/activate
-```
-
-일반 패키지 설치
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-실제 Python, PyTorch, CUDA, GPU 버전은 실행하는 컴퓨터에서 확인해 `ENVIRONMENT.md`에 기록하세요.
+설치 및 실행 후 실제 Python, PyTorch, Transformers, CUDA, GPU, CPU·메모리 정보를 `ENVIRONMENT.md`에 기록합니다. Windows에서 데이터 통계 점검은 저장소 루트에서 다음 명령으로 실행합니다.
+
+```powershell
+python src/inspect_data.py
+```
+
+학습 결과나 실행 시간은 실제 실행 후에만 기록하며, 측정하지 않은 성능은 기재하지 않습니다.
