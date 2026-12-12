@@ -1,0 +1,44 @@
+{
+  "tokenizer": "bert-base-uncased",
+  "special_tokens_included": true,
+  "train": {
+    "examples": 20000,
+    "mean_tokens": 53.18,
+    "median_tokens": 51.0,
+    "max_tokens": 348,
+    "truncation": {
+      "32": {
+        "count": 18808,
+        "percent": 94.04
+      },
+      "64": {
+        "count": 3075,
+        "percent": 15.38
+      },
+      "128": {
+        "count": 158,
+        "percent": 0.79
+      }
+    }
+  },
+  "validation": {
+    "examples": 4000,
+    "mean_tokens": 53.19,
+    "median_tokens": 51.0,
+    "max_tokens": 368,
+    "truncation": {
+      "32": {
+        "count": 3777,
+        "percent": 94.42
+      },
+      "64": {
+        "count": 595,
+        "percent": 14.88
+      },
+      "128": {
+        "count": 39,
+        "percent": 0.97
+      }
+    }
+  }
+}

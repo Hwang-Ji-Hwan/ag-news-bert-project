@@ -1,0 +1,40 @@
+{
+  "model": "bert-base-uncased",
+  "max_sequence_length": 32,
+  "batch_size": 8,
+  "epochs": 3,
+  "learning_rate": 2e-05,
+  "optimizer": "AdamW",
+  "weight_decay": 0.01,
+  "seed": 42,
+  "train_examples": 20000,
+  "validation_examples": 4000,
+  "best_epoch": 1,
+  "best_macro_f1": 0.9145495570441441,
+  "best_accuracy": 0.91425,
+  "best_epoch_training_time_seconds": 171.04828499999712,
+  "peak_gpu_memory_gb": 2.050717353820801,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3454674846362323,
+      "macro_f1": 0.9145495570441441,
+      "accuracy": 0.91425,
+      "training_time_seconds": 171.04828499999712
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.18838555899187923,
+      "macro_f1": 0.9093022354730056,
+      "accuracy": 0.90925,
+      "training_time_seconds": 171.17632510000112
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.10894140780125745,
+      "macro_f1": 0.9041586969112645,
+      "accuracy": 0.90425,
+      "training_time_seconds": 172.7196954999963
+    }
+  ]
+}
