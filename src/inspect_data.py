@@ -33,5 +33,3 @@ for split_name in ("train", "test"):
     print(f"결측 텍스트 수: {missing_count}")
     print(f"중복 텍스트 수: {duplicate_count}")
     print(f"평균 텍스트 길이: {average_length:.2f}자")
-
-    
