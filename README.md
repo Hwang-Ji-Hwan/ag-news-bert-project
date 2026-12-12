@@ -25,7 +25,6 @@ AG News 뉴스 분류에서 TF-IDF 기준 모델과 BERT 제안 모델을 비교
 - 공식 테스트 분할 7,600건은 최종 평가 전까지 사용하지 않습니다.
 - 제목과 설명 텍스트를 입력으로 사용합니다. BERT는 대응하는 `bert-base-uncased` 토크나이저로 토큰화하고, 길이별로 패딩·절단합니다.
 - 길이별 토큰 수와 절단 통계를 기록합니다. 최대 길이에는 [CLS], [SEP] 같은 특수 토큰도 포함됩니다.
-- 데이터 점검 완료: 학습·검증 분할은 각 라벨 균형을 유지하며, 원본 학습·테스트 데이터의 빈 텍스트·결측 텍스트·중복 텍스트는 각각 0건입니다. 평균 글자 수는 학습 데이터 236.48자, 테스트 데이터 235.30자입니다.
 
 ## 비교 원칙
 
@@ -58,13 +57,11 @@ logs/            학습 로그
 checkpoints/     모델 체크포인트 (Git 제외)
 ```
 
-GitHub main에서 확인되는 `src/`에는 `data.py`와 `inspect_data.py`가 있습니다. 기준 모델 학습 파일은 아직 저장소에 올라오지 않았습니다. 다음 구현 대상은 새 파일 `src/train_baseline.py`이며, TF-IDF + 로지스틱 회귀를 학습하고 검증 Macro-F1·Accuracy·학습 시간을 계산합니다. 학습이 실제 실행되면 모델을 `checkpoints/baseline_tfidf_logreg.joblib`, 지표를 `results/baseline_metrics.json`에 저장하도록 작성할 예정입니다. 현재 GitHub에는 실행 결과가 기록되어 있지 않습니다.
+현재 `src/`에는 `data.py`와 `inspect_data.py`가 있습니다. 기준 모델 및 BERT 학습·평가 코드는 구현 전입니다.
 
-## 로컬 실행 환경
+## 환경 설정
 
-2026-12-12에 확인한 사용자 PC 환경은 Python 3.13.9, PyTorch 2.15.0+cu132, Transformers 5.24.1, Datasets 5.2.0, scikit-learn 1.9.1, NumPy 2.5.5, pandas 3.1.1입니다. GPU는 NVIDIA RTX 4060 Ti이며 CUDA 사용 가능 여부를 확인했습니다. 이 값은 사용자의 로컬 실행 환경 기록입니다.
-
-PyTorch는 실행 컴퓨터의 CUDA/CPU 환경에 맞는 빌드를 먼저 설치합니다. 일반 패키지는 저장소 루트에서 설치합니다.
+PyTorch는 실행 컴퓨터의 CUDA/CPU 환경에 맞는 빌드를 먼저 설치합니다. 이후 저장소 루트에서 일반 패키지를 설치합니다.
 
 ```powershell
 python -m venv .venv
@@ -72,7 +69,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-데이터 통계 점검은 저장소 루트에서 다음 명령으로 실행합니다.
+설치 및 실행 후 실제 Python, PyTorch, Transformers, CUDA, GPU, CPU·메모리 정보를 `ENVIRONMENT.md`에 기록합니다. Windows에서 데이터 통계 점검은 저장소 루트에서 다음 명령으로 실행합니다.
 
 ```powershell
 python src/inspect_data.py
